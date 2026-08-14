@@ -39,7 +39,7 @@ python3 -m venv "${APP_DIR}/venv"
 echo ">> Setting up config..."
 mkdir -p "${CONFIG_DIR}"
 if [ ! -f "${CONFIG_DIR}/monitor.env" ]; then
-    cp "${REPO_DIR}/deploy/monitor.env.example" "${CONFIG_DIR}/monitor.env"
+    cp "${REPO_DIR}/deploy/monitor.env" "${CONFIG_DIR}/monitor.env"
     echo "   Wrote default config to ${CONFIG_DIR}/monitor.env"
     echo "   Edit it to change thresholds or disable notifications."
 fi

@@ -1,45 +1,23 @@
 # System Health Monitor
 
-A lightweight background service that watches your own laptop's CPU,
-memory, and disk usage, stores a history in a local SQL database, pops
-a native desktop notification when something crosses a threshold, and
-exposes a small local API so you can check its status from the
-terminal or a browser.
+A lightweight background service that watches your own laptop's CPU, memory, and disk usage, stores a history in a local SQL database, pops a native desktop notification when something crosses a threshold, and exposes a small local API so you can check its status from the terminal or a browser.
 
-Built as a hands-on project to practice the core skills behind a
-DevOps role -- Linux system monitoring, scripting, relational
-databases, and running something as a proper background service --
-using my own Fedora laptop as the target instead of a cloud server.
+Built as a hands-on project to practice the core skills behind Linux system monitoring, scripting, relational databases, and running something as a proper background service using my own Fedora laptop as the target.
 
 ## Why this project
 
-Desktop environments already show you a live CPU graph, but they don't
-keep history, and they don't tell you *when* something crossed a line
-while you weren't looking. This runs continuously as a systemd user
-service, keeps a record in SQLite, and fires a real desktop
-notification the moment something actually needs attention -- the
-same pattern server-side monitoring agents use, just pointed at your
-own machine.
+Desktop environments already show you a live CPU graph, but they don't keep history, and they don't tell you *when* something crossed a line while you weren't looking. This runs continuously as a systemd user service, keeps a record in SQLite, and fires a real desktop notification the moment something actually needs attention -- the same pattern server-side monitoring agents use, just pointed at your own machine.
 
 ## Features
 
 - **Metric collection** -- CPU, memory, and disk usage via `psutil`
-- **SQL storage** -- SQLite, with a schema that maps directly onto
-  Postgres/MySQL/Oracle if this ever needed a bigger database
+- **SQL storage** -- SQLite, with a schema that maps directly onto Postgres/MySQL/Oracle if this ever needed a bigger database
 - **Threshold-based alerting**, configurable via environment variables
-- **Native desktop notifications** via `notify-send` (works on KDE
-  Plasma, GNOME, and most Linux desktops) -- disabled cleanly if the
-  binary isn't installed, never crashes the monitor
-- **Local health-check API** (Flask + gunicorn, bound to
-  `127.0.0.1` only) -- `/health`, `/status`, `/metrics/recent`,
-  `/alerts` as JSON
-- **Runs as a systemd `--user` service** -- no root, no `/opt`,
-  starts automatically and restarts on failure
-- **Continuous Integration** -- every push is linted and tested via
-  GitHub Actions
-- **20 unit tests** covering the database layer, threshold logic,
-  config overrides, the notifier's failure modes, and every API
-  endpoint
+- **Native desktop notifications** via `notify-send` (works on KDE Plasma, GNOME, and most Linux desktops) -- disabled cleanly if the binary isn't installed, never crashes the monitor
+- **Local health-check API** (Flask + gunicorn, bound to `127.0.0.1` only) -- `/health`, `/status`, `/metrics/recent`, `/alerts` as JSON
+- **Runs as a systemd `--user` service** -- no root, no `/opt`, starts automatically and restarts on failure
+- **Continuous Integration** -- every push is linted and tested via GitHub Actions
+- **20 unit tests** covering the database layer, threshold logic, config overrides, the notifier's failure modes, and every API endpoint
 
 ## Architecture
 
@@ -137,27 +115,13 @@ Every setting is an environment variable, read from
 | Desktop alerts     | notify-send / libnotify |
 | System monitoring  | psutil                  |
 
-## Bugs found and fixed while building this
-
-- **Mutable default-argument binding**: `db_path: Path = DB_PATH`
-  defaults were evaluated once at import time, so overriding the DB
-  path (via env var or in tests) silently did nothing. Fixed by
-  defaulting to `None` and resolving at call time.
-- **Missing table on WSGI import**: `db.init_db()` only ran inside
-  `if __name__ == "__main__"`, so gunicorn importing `api:app`
-  directly never created the schema -- every request 500'd on first
-  run. Fixed by moving initialization to module import time.
 
 ## What I'd extend next
 
-- A small local dashboard (chart of CPU/memory/disk over time) served
-  from the existing API instead of raw JSON
-- Per-process breakdown (which process is actually eating CPU/memory)
-  using `psutil.process_iter()`
-- A KDE Plasma widget/applet that reads straight from `/status`
-  instead of a generic notification
-- Weekly summary notification ("your laptop hit the CPU threshold 4
-  times this week")
+- A small local dashboard (chart of CPU/memory/disk over time) served from the existing API instead of raw JSON
+- Per-process breakdown (which process is actually eating CPU/memory) using `psutil.process_iter()`
+- A KDE Plasma widget/applet that reads straight from `/status` instead of a generic notification
+- Weekly summary notification ("your laptop hit the CPU threshold 4 times this week")
 
 ## Project structure
 
