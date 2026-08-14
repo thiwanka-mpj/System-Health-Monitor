@@ -1,0 +1,23 @@
+[Unit]
+Description=System Health Monitor - laptop metric collection daemon
+After=graphical-session.target
+
+[Service]
+Type=simple
+
+# %h expands to the invoking user's home directory. Paths are absolute
+# so this works regardless of where systemd resolves the working
+# directory from.
+WorkingDirectory=%h/.local/share/sys-health-monitor/src
+EnvironmentFile=-%h/.config/sys-health-monitor/monitor.env
+ExecStart=%h/.local/share/sys-health-monitor/venv/bin/python monitor.py --loop 60
+
+Restart=on-failure
+RestartSec=10
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sys-health-monitor
+
+[Install]
+WantedBy=default.target

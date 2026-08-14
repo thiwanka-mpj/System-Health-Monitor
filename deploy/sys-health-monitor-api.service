@@ -1,0 +1,21 @@
+[Unit]
+Description=System Health Monitor - local health-check API
+After=graphical-session.target
+
+[Service]
+Type=simple
+
+WorkingDirectory=%h/.local/share/sys-health-monitor/src
+EnvironmentFile=-%h/.config/sys-health-monitor/monitor.env
+ExecStart=%h/.local/share/sys-health-monitor/venv/bin/gunicorn \
+    --bind 127.0.0.1:5000 --workers 1 api:app
+
+Restart=on-failure
+RestartSec=10
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sys-health-monitor-api
+
+[Install]
+WantedBy=default.target
