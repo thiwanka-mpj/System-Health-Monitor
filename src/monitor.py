@@ -18,6 +18,7 @@ import psutil
 
 import config
 import db
+import notifier
 
 logging.basicConfig(
     level=logging.INFO,
@@ -77,6 +78,7 @@ def run_check() -> dict:
         for breach in breaches:
             logger.warning("ALERT: %s", breach["message"])
             db.insert_alert(timestamp=metrics["timestamp"], **breach)
+            notifier.send_alert(breach)
     else:
         logger.info(
             "OK — CPU: %.1f%% | Memory: %.1f%% | Disk: %.1f%%",
