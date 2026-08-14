@@ -1,0 +1,17 @@
+# Data generated at runtime — should not be committed
+data/
+*.db
+
+# Real deployment env files (may contain secrets) — only .example is tracked
+deploy/monitor.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+venv/
+.venv/
+
+# OS
+.DS_Store
